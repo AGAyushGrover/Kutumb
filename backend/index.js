@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express= require("express");
 const app =express();
 const User=require("./router/User")
@@ -24,15 +26,12 @@ const cors = require("cors");
 //   credentials: true
 // }));
 app.use(cors({
-  origin: "https://kutumb-ruddy.vercel.app", 
+  origin: ["http://localhost:5173", "https://kutumb-ruddy.vercel.app"],
   credentials: true
 }));
 
 const connect=require("./config/database");
-const dotenv= require("dotenv");
-
-dotenv.config();
-const PORT=process.env.port || 4000;
+const PORT=process.env.PORT || process.env.port || 4000;
 
 
 
@@ -44,13 +43,30 @@ app.use(cookieParser());
 
 app.use("/",User);
 app.get("/",(req,res)=>{
-    return express.json({
+    return res.json({
         success:true,
         message:"Your server is up and running..."
     });
 });
-app.listen(PORT,()=>{
-    console.log(`App is running at ${PORT}`)
-})
-connect.connect();
+
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: `API route ${req.method} ${req.originalUrl} was not found. Restart the backend to load the latest routes.`,
+    });
+});
+
+async function start() {
+    try {
+        await connect.connect();
+        app.listen(PORT, () => {
+            console.log(`App is running at http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
+}
+
+start();
 

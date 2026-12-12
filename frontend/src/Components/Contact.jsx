@@ -1,7 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import logo from "../assets/kutumb-logo.png";
-import Footer from "./Footer";
 
 const Contact = () => {
   return (
@@ -22,14 +19,6 @@ const Contact = () => {
         `}
       </style>
 
-      {/* Logo and Brand Name placed in the top-left corner */}
-      <div className="absolute top-8 left-8 z-20">
-        <a href="/" className="flex items-center space-x-3">
-          <img src={logo} alt="Kutumb Logo" className="h-16 w-auto" />
-          <span className="font-serif text-3xl text-amber-500">KUTUMB</span>
-        </a>
-      </div>
-
       {/* 🌐 Background shapes consistent with the login page */}
       <div className="fixed inset-0 z-0 overflow-hidden">
         <div className="absolute top-10 left-[5%] w-40 h-40 bg-gray-700 rounded-full blur-2xl animate-float" />
@@ -40,7 +29,7 @@ const Contact = () => {
       </div>
 
       {/* --- Main Content Section (First Viewport) --- */}
-      <div className="min-h-screen flex items-center justify-center relative z-10 p-4">
+      <div className="min-h-[72vh] flex items-center justify-center relative z-10 p-4">
         <div className='w-[85%] h-[90%] flex flex-col justify-center items-center rounded-sm bg-black/10 backdrop-blur-md overflow-hidden'>
             {/* Form and Contact Info */}
             <div className='flex flex-row w-full h-[75%]'>
@@ -143,7 +132,6 @@ const Contact = () => {
             title="Google Map of location"
           ></iframe>
         </div>
-        <Footer/>
       </div>
     </div>
   );

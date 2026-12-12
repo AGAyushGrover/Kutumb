@@ -1,13 +1,9 @@
 import React from 'react'
-import logo from "../assets/kutumb-logo.png";
- 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import { faCircleUser } from '@fortawesome/free-solid-svg-icons';
 import { faMoneyBill } from '@fortawesome/free-solid-svg-icons';
 import { faChartLine } from '@fortawesome/free-solid-svg-icons';
-import { Link } from 'react-router-dom'; // Import the Link component
-import Footer from './Footer';
 
 function AboutUs() {
   return (
@@ -17,11 +13,7 @@ function AboutUs() {
   style={{ backgroundImage: `url("https://i.pinimg.com/736x/f2/99/55/f299555aeeebcd1f75596201d06f4513.jpg")` }}
 ></div>     
 
-    {/* The change is here: Use the Link component from react-router-dom */}
-    <Link to="/" className='text-5xl font-bold text-amber-500 py-2 px-8 flex flex-row gap-12'>
-    <div  className='w-[100px] h-[100px]'><img src={logo} alt="Kutumb Logo"/></div>
-    <div className='mt-4'>About Us</div>
-    </Link> 
+    <h1 className='px-8 py-6 text-4xl font-bold text-amber-500 md:text-5xl'>About Us</h1>
       {/* intro */}
         <div className='w-[80%] h-[70%] rounded-xl bg-white/10 backdrop-blur-md border border-white/30 shadow-md text-white flex felx-row items-center justify-center mt-2 ml-8'>
         
@@ -130,7 +122,6 @@ function AboutUs() {
       </div>
 
      
-    <Footer/>
     </div>
     
 

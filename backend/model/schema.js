@@ -1,6 +1,33 @@
 const mongoose=require("mongoose");
 
+const listingSchema = new mongoose.Schema({
+    kind: { type: String, enum: ["product", "service"], default: "product", required: true },
+    title: { type: String, trim: true, required: true },
+    category: { type: String, trim: true, default: "" },
+    description: { type: String, trim: true, default: "" },
+    price: { type: String, trim: true, default: "" },
+    imageUrls: { type: [String], default: [] },
+}, { timestamps: true });
+
+const businessProfileSchema = new mongoose.Schema({
+    businessName: { type: String, trim: true, default: "" },
+    description: { type: String, trim: true, default: "" },
+    businessType: { type: String, enum: ["products", "services", "both", ""], default: "" },
+    registrationNo: { type: String, trim: true, default: "" },
+    categories: { type: [String], default: [] },
+    productCategories: { type: [String], default: [] },
+    serviceCategories: { type: [String], default: [] },
+    yearsOfExperience: { type: Number, min: 0, default: 0 },
+    images: { type: [String], default: [] },
+    listings: { type: [listingSchema], default: [] },
+});
+
+const customerProfileSchema = new mongoose.Schema({
+    interests: { type: [String], default: [] },
+}, { _id: false });
+
 const schema=new mongoose.Schema({
+    accountType: { type: String, enum: ["customer", "business"] },
     userid:{
         type: String,
         default: 'Not Specified'
@@ -74,6 +101,8 @@ const schema=new mongoose.Schema({
         default: []
         // required: true
     },
+    customerProfile: { type: customerProfileSchema, default: () => ({}) },
+    businessProfile: { type: businessProfileSchema, default: () => ({}) },
     
 });
 

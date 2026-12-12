@@ -5,7 +5,6 @@ import { motion, animate, useInView } from "framer-motion";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import Footer from "./Footer";
 import { Link } from "react-router-dom";
 
 import plumberImage from "../assets/ProductPage/Plumber.jpg";
@@ -19,7 +18,7 @@ import steelWorksImage from "../assets/ProductPage//SteelWorks.jpg";
 import marbleImage from "../assets/ProductPage//Marble.jpg";
 import machineryImage from "../assets/ProductPage//Machinery.jpg";
 import backgroundImage from "../assets/ServicePage/services-bg.jpg";
-import logoImage from "../assets/kutumb-logo.png";
+import BusinessListingFeed from "./BusinessListingFeed.jsx";
 
 const products = [
   { 
@@ -122,24 +121,13 @@ const Counter = ({ from = 0, to = 100, duration = 2, suffix = "" }) => {
 
 const ProductsPage = () => {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden text-white flex flex-col">
+    <div className="relative min-h-[75vh] w-full overflow-x-clip text-white flex flex-col">
       <div
-        className="absolute inset-0 z-0 bg-cover bg-center"
+        className="fixed inset-0 z-0 bg-cover bg-center"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       >
         <div className="absolute inset-0 bg-black/70"></div>
       </div>
-
-      <motion.div
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 1, ease: "easeOut" }}
-        className="absolute top-6 left-6 z-50"
-      >
-        <Link to="/">
-          <img src={logoImage} alt="Kutumb Logo" className="h-20 w-auto" />
-        </Link>
-      </motion.div>
 
       <section className="relative text-center pt-10 pb-20">
         <h1 className="text-4xl md:text-7xl font-serif tracking-wide">
@@ -211,7 +199,7 @@ const ProductsPage = () => {
         </div>
       </section>
 
-      <Footer />
+      <BusinessListingFeed kind="product" />
     </div>
   );
 };

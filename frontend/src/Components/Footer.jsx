@@ -1,92 +1,55 @@
-// src/components/Footer.jsx
-
-
-import React from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faInstagram } from '@fortawesome/free-brands-svg-icons';
-import { faFacebookF } from '@fortawesome/free-brands-svg-icons';
-import { faYoutube } from '@fortawesome/free-brands-svg-icons';
-import { faXTwitter } from '@fortawesome/free-brands-svg-icons';
-// import backgroundImage from "../assets/PNGWing.jpeg";
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFacebookF, faInstagram, faXTwitter, faYoutube } from "@fortawesome/free-brands-svg-icons";
 import logo from "../assets/kutumb-logo.png";
 
-
 const Footer = () => {
+  const { pathname } = useLocation();
+  const hasCommerceBackground = pathname.startsWith("/service") || pathname.startsWith("/product");
+
   return (
-    
-          <div className='flex flex-col w-full bg-black overflow-hidden'>
-    
-          {/* content */}
-          <div className=' relative w-full  bg-black flex flex-row  text-white justify-evenly py-4 '>
-          
-          <div className='flex flex-col'>
-            <div>
-              <img className='h-[90px] w-[90px]' src={logo}></img>
-            </div>
-            <div className='flex flex-col'>
-            <div className='text-xl  text-amber-500'>About us</div>
-            <div className=' text-xl'> We Help Building your dream Houses</div>
-            {/* <div><span class="text-xl font-bold bg-gradient-to-r from-red-500 to-blue-500 bg-clip-text text-transparent">
-     We Help Building your dream Houses
-    </span></div> */}
-             </div>
-          </div>
-    
-          <div className='flex flex-col'>
-            <div className='text-xl text-amber-500'>Information</div>
-            <div className='flex flex-col opacity-45'>
-            <div>About us </div>
-            <div>Sustainability</div>
-            <div>Experience</div>
-            <div>Privacy Policy</div>
-    
-            </div>
-          </div>
-    
-           <div className='flex flex-col'>
-            <div className='text-xl  text-amber-500'>Helpful Links</div>
-            <div className='flex flex-col opacity-45'>
-            <div>Service</div>
-            <div>Products</div>
-            <div>Supports</div>
-            <div>Term & Conditions</div>
-    
-            </div>
-          </div>
-    
-          <div className='flex flex-col justify-start '>
-            <div className='text-xl text-amber-500' >Contact us</div>
-            <div className='flex flex-col opacity-45'>
-              <div> 9876543210</div>
-              <div>support@kutumbhomes.com</div>
-            </div>
-          </div>
-        
-         
-    
-          </div>
-    
-          {/* line */}
-          
-          <div className='flex justify-center bg-black w-full h-[1px] z-10'>
-            <div className='h-[1px] w-[85%] bg-white opacity-45'></div>
-          </div>
-    
-          {/* social media */}
-          
-         <div className=' relative flex flex-row bg-black justify-center py-2 gap-4'>
-        <FontAwesomeIcon icon={faInstagram} style={{ color: "#f59e0b", fontSize: '30px' }} />
-          <FontAwesomeIcon icon={faFacebookF} style={{ color: "#f59e0b", fontSize: '25px' }} />
-          <FontAwesomeIcon icon={faYoutube} style={{ color: "#f59e0b", fontSize: '25px' }} />
-           <FontAwesomeIcon icon={faXTwitter} style={{ color: "#f59e0b", fontSize: '25px' }} />
-             <div className='text-white absolute right-4'>
-              <p>© {new Date().getFullYear()} Kutumb. All rights reserved.</p>
-            </div>
-    
-         </div>
-    
-    
-          </div>
+  <footer className={`relative z-10 mt-auto w-full shrink-0 border-t border-white/10 text-white ${hasCommerceBackground ? "bg-black/55 backdrop-blur-sm" : "bg-neutral-950"}`}>
+    <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div>
+        <Link to="/" className="mb-3 flex w-fit items-center gap-2">
+          <img className="h-14 w-14 object-contain" src={logo} alt="" />
+          <span className="font-serif text-2xl text-amber-400">KUTUMB</span>
+        </Link>
+        <p className="max-w-xs text-sm leading-6 text-neutral-400">Helping you build your dream home with trusted services, skilled professionals, and quality products.</p>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-semibold text-amber-400">Explore</h2>
+        <nav className="flex flex-col items-start gap-2 text-sm text-neutral-300">
+          <Link className="hover:text-amber-300" to="/aboutus">About Kutumb</Link>
+          <Link className="hover:text-amber-300" to="/product">Products</Link>
+          <Link className="hover:text-amber-300" to="/service">Services</Link>
+          <Link className="hover:text-amber-300" to="/contactus">Contact us</Link>
+        </nav>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-semibold text-amber-400">Your account</h2>
+        <nav className="flex flex-col items-start gap-2 text-sm text-neutral-300">
+          <Link className="hover:text-amber-300" to="/login">Log in</Link>
+          <Link className="hover:text-amber-300" to="/signup">Create an account</Link>
+        </nav>
+      </div>
+
+      <div>
+        <h2 className="mb-3 font-semibold text-amber-400">Get in touch</h2>
+        <p className="text-sm leading-6 text-neutral-300">9876543210<br />support@kutumbhomes.com</p>
+        <div className="mt-4 flex items-center gap-4 text-amber-400" aria-label="Social media">
+          {[faInstagram, faFacebookF, faYoutube, faXTwitter].map((icon, index) => <FontAwesomeIcon key={index} icon={icon} className="text-lg" />)}
+        </div>
+      </div>
+    </div>
+
+    <div className="border-t border-white/10 px-5 py-4 text-center text-xs text-neutral-500">
+      © {new Date().getFullYear()} Kutumb. All rights reserved.
+    </div>
+  </footer>
   );
 };
 

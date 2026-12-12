@@ -1,22 +1,18 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
 import React from 'react'
 import { useLocation } from 'react-router-dom';
 
-import logo from "../assets/kutumb-logo.png";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {faStar} from '@fortawesome/free-solid-svg-icons';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import {faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { useState,useEffect } from 'react';
-import Footer from './Footer';
 import { Link } from 'react-router-dom';
 import defaultCompanyLogo from "../assets/defaultCompanyLogo.jpg";
+import { categoryLabel } from "../constants/businessCategories.js";
+import { readApiResponse } from "../utils/apiResponse.js";
 
-function ProductsType() {
-
-var isEmpty=true;
+function ProductsType({ title = "Available Suppliers" }) {
 
   const [searchBarValue,setSearchBarValue]=useState("");
   const [searchParameter ,setSearchParameter]=useState("");
@@ -34,16 +30,16 @@ var isEmpty=true;
     const fetchData = async () => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/filterdata/${type}/${typeName}`,
+        `${import.meta.env.VITE_BACKEND_URL}/listings/${type}/${typeName}`,
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
         }
       );
-      const val = await response.json();
-      setProducts(val.data);
-      console.log("Response:", val);
+      const val = await readApiResponse(response);
+      if (!response.ok) throw new Error(val.message || "Could not load listings.");
+      setProducts(val.listings || []);
     } catch (error) {
       console.error("Error fetching:", error);
     }
@@ -59,37 +55,32 @@ var isEmpty=true;
         console.warn('Geolocatoin not allowed.Using defalut.')
       }
     );
-  },[]);
+  },[type, typeName]);
 
 
  
- function matchSearch(given, toMatch) { 
-  if (!given) return true;
-  const lowerGiven = given.toLowerCase();
-  const firstName = toMatch.split(",")[0]?.trim().toLowerCase();
-  const secondName = toMatch.split(" ")[1]?.trim().toLowerCase();
-
-  return (lowerGiven === firstName || lowerGiven === secondName);
-}
+ const filteredProducts = products.filter((listing) => {
+  const address = listing.business?.address || "";
+  return !searchParameter || address.toLowerCase().includes(searchParameter.trim().toLowerCase());
+ });
 
   
   return (
-    <div className='relative flex flex-col min-h-screen'>
-    <div className=' relative  h-full w-full flex flex-col overflow-x-hidden '>
-    <div className="fixed h-full w-full object-fill bg-center -z-10 "
+    <div className='relative flex min-h-[75vh] flex-col'>
+    <div className=' relative  h-full w-full flex flex-col overflow-x-clip '>
+    <div className="fixed inset-0 -z-10 bg-cover bg-center "
   style={{ backgroundImage: `url("https://i.pinimg.com/736x/ec/f2/57/ecf257e24648362b25563186975e7764.jpg")` }}
 ></div>  
-    <div className=' bg-white/10 backdrop-blur-md border  shadow-md   flex flex-row fixed justify-evenly top-0 h-[70px] w-full  z-10'>
-   <div className='mt-1'><img className=' h-[80px]' src={logo}/></div>
-   <div className=' mt-2 text-4xl text-white font-semibold'>Available Suppliers</div>
-   <div className='mt-2 h-[50px] bg-[#2f3144] w-[400px] rounded-4xl border-1 border-white flex flex-row overflow-hidden '>
+    <div className='relative z-10 flex w-full flex-col items-center justify-between gap-4 border-b border-white/20 bg-black/60 px-4 py-4 text-white backdrop-blur-md md:flex-row md:px-8'>
+   <h1 className='text-2xl font-semibold md:text-3xl'>{title}</h1>
+   <div className='flex h-12 w-full max-w-md flex-row overflow-hidden rounded-full border border-white bg-[#2f3144]'>
 
 
 
 {/* --------------------SEARCH BAR-------------------------- */}
 
     <input
-     className=' text-white  ml-4 w-[336px] outline-none '
+     className='min-w-0 flex-1 px-4 text-white outline-none '
      placeholder='Search by area...'
      value={searchBarValue}
      onChange={(e)=>(setSearchBarValue(e.target.value))}
@@ -108,53 +99,32 @@ var isEmpty=true;
      </div>
     </div>
 
-      <div className='mt-[70px] relative flex flex-row h-full w-full  '>
+      <div className='relative flex min-h-[70vh] w-full flex-col lg:flex-row'>
       {/* items Section */}
       
-        <div className='mt-4 relative flex flex-col items-center  w-[50%] h-full gap-4 mb-16 ' >
+        <div className='relative flex w-full flex-col items-center gap-4 px-3 py-4 lg:w-1/2 ' >
 
                {/* bg-white/10 backdrop-blur-md border border-white/30 shadow-md text-center rounded-xl */}
-        { products.map((company,index)=>(
-          (matchSearch(searchParameter,company.address))?
-         (isEmpty=false, <div key={index} className='h-[150px] w-[90%]  bg-white/10 backdrop-blur-md border border-white/30 shadow-md  border-none rounded-sm flex flex-row items-center '>
-          <div className='ml-2 w-[50%]'>
-           { company.user_image_url && company.user_image_url !== 'Not Specified' ? (
-            <img className=' rounded-sm h-[130px]' src={company.user_image_url}/>
-          ) : (
-            <img className=' rounded-sm h-[130px]' src={defaultCompanyLogo}/>
-          )}
+        {filteredProducts.map((listing)=>(
+         <article key={listing._id} className='flex w-full items-stretch overflow-hidden rounded-xl border border-white/20 bg-black/55 backdrop-blur-md sm:w-[90%]'>
+          <div className='w-[34%] shrink-0 sm:w-[38%]'>
+            <img className='h-full min-h-[170px] w-full object-cover' src={listing.imageUrls?.[0] || (listing.business?.user_image_url && listing.business.user_image_url !== "Not Specified" ? listing.business.user_image_url : defaultCompanyLogo)} alt={listing.title}/>
           </div>
-           <div className='flex flex-col w-[80%] gap-2'>
-           <div className='text-white text-2xl'>{company.name}</div>
-            
-            <div className='flex flex-row gap-2 items-center '>
-            { company.tags.map((tag,index1)=>(
-              <div key={index1} className='flex flex-row justify-center items-center'>
-              <div className='flex justify-center items-center text-3xl'></div>
-              <div className=' text-white opacity-75 border-1 rounded-xl border-amber-500 text-[10px]  px-2'>{tag} </div>
-              
-              </div>  
-            ))
-
-            }
+          <div className='flex min-w-0 flex-1 flex-col gap-2 p-4'>
+            <div className='text-xs uppercase tracking-wide text-amber-400'>{categoryLabel(type, listing.category)}</div>
+            <h2 className='text-xl font-semibold text-white'>{listing.title}</h2>
+            <p className='line-clamp-3 text-sm text-neutral-300'>{listing.description}</p>
+            {listing.price && <p className='font-semibold text-white'>{listing.price}</p>}
+            <div className='flex flex-wrap items-center gap-2 text-sm text-neutral-300'>
+              <FontAwesomeIcon icon={faLocationDot} style={{ color: "#f59e0b" }}/>
+              <span>{listing.business?.address || "Location not listed"}</span>
             </div>
-          
-            <div className='flex flex-row gap-2'>
-              <div><FontAwesomeIcon icon={faStar} style={{ color: "#f59e0b", fontSize: '15px' }} /></div>
-              <div className='text-white'>{company.customer_satisfaction}/5</div>
-            </div>
-            <div className='flex flex-row gap-2 relative'>
-              <div><FontAwesomeIcon icon={faLocationDot} style={{ color: "#f59e0b", fontSize: '15px' }} /></div>
-              <div className='text-white' >{company.address}</div>
-              <div  className='fixed right-2 text-white  bg-amber-500 rounded-sm px-2'> <Link to={`/profile/${company.userid}`}>More info</Link></div>
-            </div>
-           </div> 
-          </div>):(<div></div>)
-        ))
-          
-
-        }
-       {isEmpty && (
+            <p className='text-sm text-neutral-400'>Posted by {listing.business?.businessName || listing.business?.name}</p>
+            <Link className='mt-1 w-fit rounded-sm bg-amber-500 px-3 py-1 text-sm text-black' to={`/profile/${listing.business?.userid}`}>Business profile</Link>
+          </div>
+         </article>
+        ))}
+       {filteredProducts.length === 0 && (
   <div className=' absolute top-12 w-full h-full flex flex-col items-center justify-center'>
     <div className='w-[200px] opacity-80'>
       <img
@@ -173,7 +143,7 @@ var isEmpty=true;
         </div>
 
         {/* graph section */}
-        <div className=' fixed right-0 top-20  w-[50%]  bottom-0'>
+        <div className='relative h-[50vh] w-full lg:sticky lg:top-4 lg:h-[calc(100vh-110px)] lg:w-1/2'>
           {/* <div className=" grayscale-10  w-full h-[60%] overflow-hidden  ">
   <iframe
     className="w-full h-full border-0"
@@ -190,37 +160,25 @@ var isEmpty=true;
       attribution='&copy; OpenStreetMap contributors'
       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
     />
-    {products.map((company,index3) => (
-      (matchSearch(searchParameter,company.address))?
-      (  
-        <Marker
-  key={index3}
-  position={[
-    parseFloat(company.coordinates?.lat?.$numberDecimal ?? company.coordinates?.lat),
-    parseFloat(company.coordinates?.lon?.$numberDecimal ?? company.coordinates?.lng)
-  ]}
->
-  <Popup>
-    <strong>{company.name}</strong><br />
-    {company.address}
-  </Popup>
-</Marker>):<></>
-    ))}
+    {filteredProducts.map((listing) => {
+      const lat = Number.parseFloat(listing.business?.coordinates?.lat?.$numberDecimal ?? listing.business?.coordinates?.lat);
+      const lon = Number.parseFloat(listing.business?.coordinates?.lon?.$numberDecimal ?? listing.business?.coordinates?.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      return <Marker key={listing._id} position={[lat, lon]}>
+        <Popup>
+          <strong>{listing.title}</strong><br />
+          {listing.business?.businessName || listing.business?.name}<br />
+          {listing.business?.address}
+        </Popup>
+      </Marker>;
+    })}
   </MapContainer>
 </div>
 
         </div>
 
       </div>
-      {/* {
-        isEmpty &&<div className='absolute '><Footer/></div>
-      } */}
-       
     </div>
-    <div className='absolute bottom-0 right-0 left-0'>
-      <Footer/>
-    </div>
-    
 
     </div>
     
