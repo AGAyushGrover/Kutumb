@@ -154,7 +154,7 @@ async function signUp(req,res){
   // user.token=token;
   return res.cookie("myCookie", token, {
     httpOnly: true,
-    sameSite: "lax", // works better for localhost dev
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     secure: process.env.NODE_ENV === "production",
     maxAge:  2 * 60 * 60 * 1000
   }).status(200).json({
@@ -206,7 +206,7 @@ async function login(req,res){
   user.token=token;
   return res.cookie("myCookie", token, {
     httpOnly: true,
-    sameSite: "lax", // works better for localhost dev
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     secure: process.env.NODE_ENV === "production",
     maxAge: 200 * 60 * 1000 // 200 minutes
   }).status(200).json({
@@ -349,7 +349,7 @@ async function isLoggedIn(req, res){
 function logout(req, res) {
   return res.clearCookie("myCookie", {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     secure: process.env.NODE_ENV === "production",
   }).json({ success: true, message: "Logged out." });
 }

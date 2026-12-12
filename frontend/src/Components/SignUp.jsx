@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import signupBackground from "../assets/background.jpg";
 import CategoryCheckboxes from "./CategoryCheckboxes.jsx";
 import { productCategories, serviceCategories } from "../constants/businessCategories.js";
+import { readApiResponse } from "../utils/apiResponse.js";
 
 const inputClass = "w-full rounded-lg border border-neutral-600 bg-neutral-800 px-4 py-3 text-white outline-none focus:border-amber-500";
 const labelClass = "mb-1 block text-sm text-amber-400";
@@ -32,10 +33,12 @@ export default function SignUp() {
     [field]: current[field].includes(slug) ? current[field].filter((value) => value !== slug) : [...current[field], slug],
   }));
   const request = async (path, body) => {
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}${path}`, {
+    const backendUrl = import.meta.env.VITE_BACKEND_URL?.replace(/\/+$/, "");
+    if (!backendUrl) throw new Error("The backend URL is not configured. Set VITE_BACKEND_URL in Vercel to your Render backend URL, then redeploy the frontend.");
+    const response = await fetch(`${backendUrl}${path}`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
-    const data = await response.json();
+    const data = await readApiResponse(response);
     if (!response.ok || !data.success) throw new Error(data.message || "Request failed. Please try again.");
     return data;
   };
