@@ -1,7 +1,7 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import React from 'react'
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
@@ -11,6 +11,9 @@ import { Link } from 'react-router-dom';
 import defaultCompanyLogo from "../assets/defaultCompanyLogo.jpg";
 import { categoryLabel } from "../constants/businessCategories.js";
 import { readApiResponse } from "../utils/apiResponse.js";
+import FavoriteButton from "./FavoriteButton.jsx";
+import RatingControl from "./RatingControl.jsx";
+import { apiUrl } from "../utils/apiUrl.js";
 
 function ProductsType({ title = "Available Suppliers" }) {
 
@@ -19,6 +22,7 @@ function ProductsType({ title = "Available Suppliers" }) {
   const [currentLocation,setCurrentLocation]=useState([28.6139,77.2090]);
   
   const location=useLocation();
+  const navigate=useNavigate();
   const pathName=location.pathname;
   const type=pathName.split("/")[1];
   const typeName=pathName.split("/")[2];
@@ -30,7 +34,7 @@ function ProductsType({ title = "Available Suppliers" }) {
     const fetchData = async () => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/listings/${type}/${typeName}`,
+        apiUrl(`/listings/${type}/${typeName}`),
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },
@@ -106,21 +110,24 @@ function ProductsType({ title = "Available Suppliers" }) {
 
                {/* bg-white/10 backdrop-blur-md border border-white/30 shadow-md text-center rounded-xl */}
         {filteredProducts.map((listing)=>(
-         <article key={listing._id} className='flex w-full items-stretch overflow-hidden rounded-xl border border-white/20 bg-black/55 backdrop-blur-md sm:w-[90%]'>
+         <article key={listing._id} role="link" tabIndex={0} onClick={() => navigate(`/listing/${listing.business.userid}/${listing._id}`)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/listing/${listing.business.userid}/${listing._id}`); } }} className='flex w-full cursor-pointer items-stretch overflow-hidden rounded-xl border border-white/20 bg-black/55 backdrop-blur-md sm:w-[90%]'>
           <div className='w-[34%] shrink-0 sm:w-[38%]'>
-            <img className='h-full min-h-[170px] w-full object-cover' src={listing.imageUrls?.[0] || (listing.business?.user_image_url && listing.business.user_image_url !== "Not Specified" ? listing.business.user_image_url : defaultCompanyLogo)} alt={listing.title}/>
+            <Link to={`/listing/${listing.business.userid}/${listing._id}`} aria-label={`Open ${listing.title} details`}><img className='h-full min-h-[170px] w-full object-cover' src={listing.imageUrls?.[0] || (listing.business?.user_image_url && listing.business.user_image_url !== "Not Specified" ? listing.business.user_image_url : defaultCompanyLogo)} alt={listing.title}/></Link>
           </div>
           <div className='flex min-w-0 flex-1 flex-col gap-2 p-4'>
             <div className='text-xs uppercase tracking-wide text-amber-400'>{categoryLabel(type, listing.category)}</div>
-            <h2 className='text-xl font-semibold text-white'>{listing.title}</h2>
+            <h2 className='text-xl font-semibold text-white'><Link to={`/listing/${listing.business.userid}/${listing._id}`} className="hover:text-amber-300 hover:underline">{listing.title}</Link></h2>
             <p className='line-clamp-3 text-sm text-neutral-300'>{listing.description}</p>
             {listing.price && <p className='font-semibold text-white'>{listing.price}</p>}
             <div className='flex flex-wrap items-center gap-2 text-sm text-neutral-300'>
               <FontAwesomeIcon icon={faLocationDot} style={{ color: "#f59e0b" }}/>
               <span>{listing.business?.address || "Location not listed"}</span>
             </div>
-            <p className='text-sm text-neutral-400'>Posted by {listing.business?.businessName || listing.business?.name}</p>
-            <Link className='mt-1 w-fit rounded-sm bg-amber-500 px-3 py-1 text-sm text-black' to={`/profile/${listing.business?.userid}`}>Business profile</Link>
+            <p className='text-sm text-neutral-400'>Posted by <Link onClick={(event) => event.stopPropagation()} to={`/profile/${listing.business.userid}`} title="Open public business profile" className="text-amber-200 hover:underline">{listing.business?.businessName || listing.business?.name}</Link></p>
+            <RatingControl targetType="business" ownerUserid={listing.business.userid} summary={listing.business.ratingSummary} />
+            <RatingControl targetType="listing" ownerUserid={listing.business.userid} targetId={listing._id} summary={listing.rating} />
+            <FavoriteButton listing={listing} />
+            <Link onClick={(event) => event.stopPropagation()} className='mt-1 w-fit rounded-sm bg-amber-500 px-3 py-1 text-sm text-black' to={`/profile/${listing.business?.userid}`}>Business profile</Link>
           </div>
          </article>
         ))}

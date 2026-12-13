@@ -26,6 +26,12 @@ const customerProfileSchema = new mongoose.Schema({
     interests: { type: [String], default: [] },
 }, { _id: false });
 
+const favoriteListingSchema = new mongoose.Schema({
+    ownerUserid: { type: String, required: true },
+    listingId: { type: String, required: true },
+    addedAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const schema=new mongoose.Schema({
     accountType: { type: String, enum: ["customer", "business"] },
     userid:{
@@ -102,6 +108,7 @@ const schema=new mongoose.Schema({
         // required: true
     },
     customerProfile: { type: customerProfileSchema, default: () => ({}) },
+    favoriteListings: { type: [favoriteListingSchema], default: [] },
     businessProfile: { type: businessProfileSchema, default: () => ({}) },
     
 });

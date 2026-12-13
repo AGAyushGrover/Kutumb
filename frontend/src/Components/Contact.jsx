@@ -1,6 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { readApiResponse } from "../utils/apiResponse.js";
+import { apiUrl } from "../utils/apiUrl.js";
 
 const Contact = () => {
+  const [sending, setSending] = useState(false);
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
+
+  const submitMessage = async (event) => {
+    event.preventDefault();
+    setSending(true);
+    setFeedback({ type: "", message: "" });
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch(apiUrl("/contact"), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await readApiResponse(response);
+      if (!response.ok || !data.success) throw new Error(data.message || "Could not send your message.");
+      form.reset();
+      setFeedback({ type: "success", message: data.message || "Your message has been sent." });
+    } catch (error) {
+      setFeedback({ type: "error", message: error.message || "Could not send your message. Please try again." });
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <div className="bg-black text-white relative overflow-x-hidden">
       {/* 🌊 Inline animation styles */}
@@ -39,11 +68,12 @@ const Contact = () => {
                       <div className="text-4xl text-center text-amber-500 font-bold mb-8">
                             Get In Touch
                         </div>
-                        <form className="space-y-2 mb-6 pl-8 mr-8 text-white">
+                        <form onSubmit={submitMessage} className="space-y-2 mb-6 pl-8 mr-8 text-white">
                             <div className="mt-[50px] w-full flex flex-row gap-8">
                                 <input
                                     type="text"
                                     name="name"
+                                    autoComplete="name"
                                     placeholder="Enter your name"
                                     className="pt-[20px] pb-[7px] pl-[8px] flex-1 border-b-2 bg-transparent border-gray-600 focus:outline-none focus:border-white w-full text-white"
                                     required
@@ -51,6 +81,7 @@ const Contact = () => {
                                 <input
                                     type="email"
                                     name="email"
+                                    autoComplete="email"
                                     placeholder="Enter your email"
                                     className="pt-[20px] pb-[7px] pl-[8px] flex-1 border-b-2 bg-transparent border-gray-600 focus:outline-none focus:border-white w-1/2 text-white"
                                     required
@@ -73,9 +104,10 @@ const Contact = () => {
                                 className="pt-[10px] pl-[8px] w-full border-b-2 bg-transparent border-gray-600 focus:outline-none focus:border-white"
                                 required
                             ></textarea>
-                            <button type='submit' className="bg-amber-500 text-black font-semibold rounded-sm px-4 py-2 border-2 border-amber-500 flex items-center hover:opacity-100 hover:bg-white hover:text-amber-500 hover:cursor-pointer transition">
+                            {feedback.message && <p role={feedback.type === "error" ? "alert" : "status"} className={feedback.type === "success" ? "rounded bg-green-950/70 p-3 text-green-200" : "rounded bg-red-950/70 p-3 text-red-200"}>{feedback.message}</p>}
+                            <button disabled={sending} type='submit' className="bg-amber-500 text-black font-semibold rounded-sm px-4 py-2 border-2 border-amber-500 flex items-center hover:opacity-100 hover:bg-white hover:text-amber-500 hover:cursor-pointer transition disabled:cursor-wait disabled:opacity-60">
                                 <div className="flex flex-row gap-4">
-                                    <div className="text-[18px]"><p>Send Message</p></div>
+                                    <div className="text-[18px]"><p>{sending ? "Sending…" : "Send Message"}</p></div>
                                 </div>
                             </button>
                         </form>

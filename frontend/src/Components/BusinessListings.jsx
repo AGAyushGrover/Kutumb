@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { categoryLabel, productCategories, serviceCategories } from "../constants/businessCategories.js";
 import { readApiResponse } from "../utils/apiResponse.js";
+import { apiUrl } from "../utils/apiUrl.js";
 
 const inputClass = "w-full rounded-lg border border-neutral-600 bg-neutral-800 px-4 py-3 text-white outline-none focus:border-amber-500";
 
@@ -32,7 +33,7 @@ export default function BusinessListings() {
   }, [photos]);
 
   const loadListings = async () => {
-    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/business/listings`, { credentials: "include" });
+    const response = await fetch(apiUrl("/business/listings"), { credentials: "include" });
     const data = await readApiResponse(response);
     if (!response.ok) throw new Error(data.message || "Could not load listings.");
     setProfile(data.businessProfile);
@@ -61,7 +62,7 @@ export default function BusinessListings() {
     try {
       let imageUrls = [];
       if (photos.length) {
-        const signatureResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/business/listings/upload-signature`, {
+        const signatureResponse = await fetch(apiUrl("/business/listings/upload-signature"), {
           method: "POST", credentials: "include",
         });
         const signatureData = await readApiResponse(signatureResponse);
@@ -82,7 +83,7 @@ export default function BusinessListings() {
           return uploadData.secure_url;
         }));
       }
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/business/listings`, {
+      const response = await fetch(apiUrl("/business/listings"), {
         method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind, category, title: form.title, description: form.description, price: form.price, imageUrls }),
       });
@@ -98,7 +99,7 @@ export default function BusinessListings() {
   const removeListing = async (listingId) => {
     setError("");
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/business/listings/${listingId}`, { method: "DELETE", credentials: "include" });
+      const response = await fetch(apiUrl(`/business/listings/${listingId}`), { method: "DELETE", credentials: "include" });
       const data = await readApiResponse(response);
       if (!response.ok) throw new Error(data.message || "Could not remove listing.");
       setListings((current) => current.filter((listing) => listing._id !== listingId));

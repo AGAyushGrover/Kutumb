@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from "../assets/kutumb-logo.png";
+import { apiUrl } from "../utils/apiUrl.js";
 
 const links = [
   ["Home", "/"],
@@ -19,7 +20,7 @@ export default function SiteNavbar() {
 
   useEffect(() => {
     let active = true;
-    fetch(`${import.meta.env.VITE_BACKEND_URL}/isLoggedIn`, { credentials: "include" })
+    fetch(apiUrl("/isLoggedIn"), { credentials: "include" })
       .then((response) => response.ok ? response.json() : { loggedIn: false })
       .then((data) => {
         if (!active) return;
@@ -34,7 +35,7 @@ export default function SiteNavbar() {
 
   const logout = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/logout`, { method: "POST", credentials: "include" });
+      const response = await fetch(apiUrl("/logout"), { method: "POST", credentials: "include" });
       if (!response.ok) throw new Error("Could not log out. Please try again.");
       setLoggedIn(false);
       setAccountType(null);
@@ -61,6 +62,7 @@ export default function SiteNavbar() {
 
         <div className="hidden items-center gap-2 xl:flex">
           {loggedIn ? <>
+            <Link to="/favorites" className="rounded-full border border-rose-400/70 px-4 py-2 text-sm text-rose-200 transition hover:bg-rose-500 hover:text-black">Favorites</Link>
             {accountType === "business" && <Link to="/business/listings" className="rounded-full border border-amber-400/70 px-4 py-2 text-sm text-amber-300 transition hover:bg-amber-500 hover:text-black">Listings</Link>}
             <Link to="/profile/me" className="rounded-full border border-white/60 px-4 py-2 text-sm transition hover:border-amber-400 hover:text-amber-400">Profile</Link>
             <button onClick={logout} className="rounded-full bg-amber-500 px-4 py-2 text-sm font-semibold text-black transition hover:bg-amber-300">Log out</button>
@@ -79,7 +81,7 @@ export default function SiteNavbar() {
         <div className="mx-auto flex max-w-[1600px] flex-col">
           {links.map(([label, path]) => <Link key={path} to={path} className={linkClass(path)}>{label}</Link>)}
           <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-            {loggedIn ? <>{accountType === "business" && <Link to="/business/listings" className="rounded-full border border-amber-400/70 px-4 py-2 text-center text-amber-300">Manage listings</Link>}<Link to="/profile/me" className="rounded-full border border-white/50 px-4 py-2 text-center">Profile</Link><button onClick={logout} className="rounded-full bg-amber-500 px-4 py-2 font-semibold text-black">Log out</button></> : <><Link to="/login" className="rounded-full border border-white/50 px-4 py-2 text-center">Log in</Link><Link to="/signup" className="rounded-full bg-amber-500 px-4 py-2 text-center font-semibold text-black">Sign up</Link></>}
+            {loggedIn ? <><Link to="/favorites" className="rounded-full border border-rose-400/70 px-4 py-2 text-center text-rose-200">Favorites</Link>{accountType === "business" && <Link to="/business/listings" className="rounded-full border border-amber-400/70 px-4 py-2 text-center text-amber-300">Manage listings</Link>}<Link to="/profile/me" className="rounded-full border border-white/50 px-4 py-2 text-center">Profile</Link><button onClick={logout} className="rounded-full bg-amber-500 px-4 py-2 font-semibold text-black">Log out</button></> : <><Link to="/login" className="rounded-full border border-white/50 px-4 py-2 text-center">Log in</Link><Link to="/signup" className="rounded-full bg-amber-500 px-4 py-2 text-center font-semibold text-black">Sign up</Link></>}
           </div>
         </div>
       </nav>}

@@ -6,6 +6,7 @@ import heroImage from "../assets/background.jpg";
 import luxury1 from "../assets/luxury1.jpg";
 import luxury2 from "../assets/luxury2.jpg";
 import luxury3 from "../assets/luxury3.jpg";
+import { apiUrl } from "../utils/apiUrl.js";
 
 const HomePage = () => {
   const [showSidebar, setShowSidebar] = useState(false);
@@ -18,7 +19,7 @@ const HomePage = () => {
   useEffect(() => {
     async function checkLogin() {
       try {
-        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/isLoggedIn`, {
+        const response = await fetch(apiUrl("/isLoggedIn"), {
           method: "GET",
           credentials: "include",
         });
@@ -64,7 +65,7 @@ const HomePage = () => {
 
   const handleLogout = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/logout`, {
+      const response = await fetch(apiUrl("/logout"), {
         method: "POST",
         credentials: "include",
       });
@@ -138,6 +139,7 @@ const HomePage = () => {
         <div className="flex items-center gap-2 font-serif sm:gap-6">
           {isLoggedIn ? <>
             {accountType === "business" && <Link to="/business/listings" className="hidden rounded-full border border-amber-400 px-3 py-2 text-amber-300 transition hover:bg-amber-500 hover:text-black md:inline-flex">My listings</Link>}
+            <Link to="/favorites" className="hidden rounded-full border border-rose-400 px-3 py-2 text-rose-200 transition hover:bg-rose-500 hover:text-black md:inline-flex">Favorites</Link>
             <Link to="/profile/me" className="rounded-md border-2 border-white px-2 py-1">PROFILE</Link>
             <button onClick={handleLogout} className="rounded-full border border-white px-3 py-2 transition hover:bg-white hover:text-black">Log out</button>
           </> : <>
@@ -191,6 +193,7 @@ const HomePage = () => {
             <Link to="/service" className="block hover:underline">Services</Link>
             <Link to="/contactus" className="block hover:underline">Contact</Link>
             {isLoggedIn && accountType === "business" && <Link to="/business/listings" className="block text-amber-300 hover:underline">Manage listings</Link>}
+            {isLoggedIn && <Link to="/favorites" className="block text-rose-200 hover:underline">Favorites</Link>}
           </nav>
         </motion.aside>}
       </AnimatePresence>

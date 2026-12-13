@@ -14,13 +14,16 @@ import SignUp from './Components/SignUp.jsx';
 import BusinessListings from './Components/BusinessListings.jsx';
 import SiteNavbar from './Components/SiteNavbar.jsx';
 import Footer from './Components/Footer.jsx';
+import Favorites from './Components/Favorites.jsx';
+import { FavoritesProvider } from './Components/FavoritesContext.jsx';
+import ListingDetail from './Components/ListingDetail.jsx';
 
 function SiteLayout() {
   const location = useLocation();
   const showHomeNavbar = location.pathname === "/";
 
   return (
-    <div className="flex min-h-screen flex-col bg-black">
+    <FavoritesProvider><div className="flex min-h-screen flex-col bg-black">
       {!showHomeNavbar && <SiteNavbar />}
       <main className="relative z-10 flex-1">
         <Routes>
@@ -30,6 +33,8 @@ function SiteLayout() {
           <Route path="/signup" element={<SignUp/>}/>
           <Route path="/profile/:typeName" element={<UserProfile/>}/>
           <Route path="/business/listings" element={<BusinessListings/>}/>
+          <Route path="/favorites" element={<Favorites/>}/>
+          <Route path="/listing/:ownerUserid/:listingId" element={<ListingDetail/>}/>
           <Route path="/service" element={<Services />} />
           <Route path="/service/:typeName" element={<ProductsType title="Available Service Providers" />} />
           <Route path="/product" element={<Products />} />
@@ -38,7 +43,7 @@ function SiteLayout() {
         </Routes>
       </main>
       <Footer />
-    </div>
+    </div></FavoritesProvider>
   );
 }
 
