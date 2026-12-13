@@ -1,9 +1,12 @@
 export default async function handler(req, res) {
-  const backendBase = process.env.BACKEND_URL;
+  const backendBase = process.env.BACKEND_URL || process.env.VITE_BACKEND_URL;
   if (!backendBase) {
     res.statusCode = 503;
     res.setHeader("content-type", "application/json");
-    return res.end(JSON.stringify({ success: false, message: "BACKEND_URL is not configured on Vercel." }));
+    return res.end(JSON.stringify({
+      success: false,
+      message: "Set BACKEND_URL or VITE_BACKEND_URL in the Vercel project settings, then redeploy.",
+    }));
   }
 
   try {
