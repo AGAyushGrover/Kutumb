@@ -9,7 +9,7 @@ export default function RatingControl({ targetType, ownerUserid, targetId = "", 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  useEffect(() => setRating(summary), [summary.average, summary.count, summary.userRating]);
+  useEffect(() => setRating(summary), [summary]);
 
   const submitRating = async (value) => {
     setBusy(true);

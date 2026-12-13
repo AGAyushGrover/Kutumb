@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
+// eslint-disable-next-line no-unused-vars
 import { motion, animate, useInView } from "framer-motion";
 import "swiper/css";
 import "swiper/css/navigation";

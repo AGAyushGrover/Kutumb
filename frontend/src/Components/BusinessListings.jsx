@@ -5,6 +5,7 @@ import { readApiResponse } from "../utils/apiResponse.js";
 import { apiUrl } from "../utils/apiUrl.js";
 
 const inputClass = "w-full rounded-lg border border-neutral-600 bg-neutral-800 px-4 py-3 text-white outline-none focus:border-amber-500";
+const emptyCategories = [];
 
 export default function BusinessListings() {
   const [profile, setProfile] = useState(null);
@@ -18,13 +19,15 @@ export default function BusinessListings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const productSlugs = profile?.productCategories || [];
-  const serviceSlugs = profile?.serviceCategories || [];
+  const productSlugs = profile?.productCategories || emptyCategories;
+  const serviceSlugs = profile?.serviceCategories || emptyCategories;
   const availableKinds = useMemo(() => [
     ...(productSlugs.length ? ["product"] : []),
     ...(serviceSlugs.length ? ["service"] : []),
   ], [productSlugs, serviceSlugs]);
-  const categories = kind === "product" ? productCategories.filter((item) => productSlugs.includes(item.slug)) : serviceCategories.filter((item) => serviceSlugs.includes(item.slug));
+  const categories = useMemo(() => kind === "product"
+    ? productCategories.filter((item) => productSlugs.includes(item.slug))
+    : serviceCategories.filter((item) => serviceSlugs.includes(item.slug)), [kind, productSlugs, serviceSlugs]);
 
   useEffect(() => {
     const previews = photos.map((photo) => URL.createObjectURL(photo));

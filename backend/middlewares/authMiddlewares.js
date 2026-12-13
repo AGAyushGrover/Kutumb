@@ -1,14 +1,10 @@
-const express=require("express");
-const mongoose=require("mongoose");
 const jwt=require("jsonwebtoken")
 require("dotenv").config();
 
 
 function auth(req,res,next){
     try{
-        console.log(req.cookies)
-        const token=req.cookies.myCokkie ;
-        console.log(token);
+        const token=req.cookies.myCookie;
 
     if(!token){
         return res.status(404).json({

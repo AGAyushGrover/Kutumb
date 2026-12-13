@@ -1,3 +1,6 @@
+import process from "node:process";
+import { Buffer } from "node:buffer";
+
 export default async function handler(req, res) {
   const backendBase = process.env.BACKEND_URL || process.env.VITE_BACKEND_URL;
   if (!backendBase) {
@@ -12,7 +15,11 @@ export default async function handler(req, res) {
   try {
     const incomingUrl = new URL(req.url, "https://vercel.local");
     const route = req.query.path;
-    const segments = Array.isArray(route) ? route : route ? [route] : [];
+    // Vercel's rewrite passes a multi-segment path (for example, "profile/me")
+    // as one query value. Split it before encoding each path segment.
+    const segments = (Array.isArray(route) ? route : route ? [route] : [])
+      .flatMap((part) => String(part).split("/"))
+      .filter(Boolean);
     const targetUrl = new URL(`/${segments.map((part) => encodeURIComponent(part)).join("/")}${incomingUrl.search.replace(/([?&])path=[^&]*&?/, "$1").replace(/[?&]$/, "")}`,
       backendBase);
     const headers = new Headers();

@@ -1,10 +1,8 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { readApiResponse } from "../utils/apiResponse.js";
 import { apiUrl } from "../utils/apiUrl.js";
-
-const FavoritesContext = createContext(null);
-export const listingFavoriteKey = (ownerUserid, listingId) => `${ownerUserid}:${listingId}`;
+import { FavoritesContext, listingFavoriteKey } from "../utils/favoritesState.js";
 
 export function FavoritesProvider({ children }) {
   const location = useLocation();
@@ -42,10 +40,4 @@ export function FavoritesProvider({ children }) {
 
   const value = useMemo(() => ({ favoriteKeys, toggleFavorite }), [favoriteKeys]);
   return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;
-}
-
-export function useFavorites() {
-  const context = useContext(FavoritesContext);
-  if (!context) throw new Error("useFavorites must be used inside FavoritesProvider.");
-  return context;
 }

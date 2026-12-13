@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { listingFavoriteKey, useFavorites } from "./FavoritesContext.jsx";
+import { listingFavoriteKey, useFavorites } from "../utils/favoritesState.js";
 
 export default function FavoriteButton({ listing, onChange }) {
   const { favoriteKeys, toggleFavorite } = useFavorites();

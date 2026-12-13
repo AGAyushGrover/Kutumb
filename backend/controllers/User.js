@@ -101,6 +101,11 @@ function accountTypeFor(user) {
   return String(user.register_as || "").toLowerCase() === "consumer" ? "customer" : "business";
 }
 
+function findUserByEmail(email) {
+  const escapedEmail = String(email).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return schema.findOne({ email: new RegExp(`^${escapedEmail}$`, "i") });
+}
+
 async function sendAppEmail({ to, from, subject, text, replyTo }) {
   if (!process.env.EMAIL || !process.env.EMAIL_PASS) {
     const error = new Error("Email sending is not configured on the server.");
@@ -177,8 +182,8 @@ async function signUp(req,res){
     if (!tokenMatches) {
       return res.status(400).json({ success: false, message: "Verify this email with the OTP before creating an account." });
     }
-    const checkDb = await schema.findOne({email});
-    const checkUserid = userid ? await schema.findOne({userid}) : null;
+    const checkDb = await findUserByEmail(email);
+    const checkUserid = userid ? await schema.findOne({ userid: userid.trim() }) : null;
     if(checkDb){ 
         return res.status(400).json({
             success:false,
@@ -216,7 +221,7 @@ async function signUp(req,res){
           categories: [...new Set([...productCategories, ...serviceCategories])],
         } : {};
         const user=await schema.create({
-            email, password:hashPass, userid: userid?.trim(), name: name.trim(), contact,
+            email, password:hashPass, userid: userid?.trim(), name: name.trim(), contact: String(contact || "").trim(),
             address: normalizedAccountType === "business" ? profileData.address || "" : "",
             accountType: normalizedAccountType,
             register_as: normalizedAccountType === "customer" ? "consumer" : (profileData.businessType === "products" ? "Product-supplier" : profileData.businessType === "both" ? "Open-to-all" : "Service-provider"),
@@ -255,27 +260,28 @@ async function signUp(req,res){
                     //   login section
 async function login(req,res){
     try{
-        const {email,password}=req.body;
+        const { password } = req.body;
+        const email = String(req.body.email || "").trim().toLowerCase();
 
     if(!email || !password){
-         return res.status(404).json({
+         return res.status(400).json({
             success:false,
-            message:"Fill neccessary details"
+            message:"Enter your email and password."
          })   
          }
 
-         const user= await schema.findOne({email});
+  const user= await findUserByEmail(email);
   if(!user){
-    return res.status(404).json({
+    return res.status(401).json({
         success:false,
-        message:"User not registerd SignUp first!!!"
+        message:"Email or password is incorrect."
     })
   }
   const isOk=await bcrypt.compare(password,user.password)
   if( !isOk){
-    return res.status(404).json({
+    return res.status(401).json({
         success:false,
-        message:"Password is not correct"
+        message:"Email or password is incorrect."
     })
   }
 
@@ -298,8 +304,10 @@ async function login(req,res){
 
     }
     catch(error){
-       return res.status(404).json({
-            message:"some error occured"
+       console.error("Login failed:", error);
+       return res.status(500).json({
+            success: false,
+            message:"Could not log in right now. Please try again."
         })
     }
     
@@ -349,7 +357,7 @@ async function otpSender(req, res) {
   try {
         const email = String(req.body.email || "").trim().toLowerCase();
         if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
-        if (await schema.exists({ email })) return res.status(409).json({ success: false, message: "An account already exists with this email." });
+        if (await findUserByEmail(email)) return res.status(409).json({ success: false, message: "An account already exists with this email." });
         const now = new Date();
         const prior = await EmailVerification.findOne({ email, purpose: "signup" });
         if (prior && now - prior.lastSentAt < 60_000) return res.status(429).json({ success: false, message: "Please wait one minute before requesting another OTP." });
@@ -436,7 +444,7 @@ async function sendPasswordResetOtp(req, res) {
   const email = String(req.body.email || "").trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ success: false, message: "Enter a valid email address." });
   try {
-    const accountExists = await schema.exists({ email });
+    const accountExists = await findUserByEmail(email);
     if (!accountExists) return res.json({ success: true, message: "If an account exists for this email, a verification code has been sent." });
 
     const prior = await EmailVerification.findOne({ email, purpose: "password_reset" });
@@ -476,7 +484,7 @@ async function verifyPasswordResetOtp(req, res) {
   }
   try {
     const verification = await EmailVerification.findOne({ email, purpose: "password_reset", expiresAt: { $gt: new Date() } });
-    if (!verification || !await schema.exists({ email })) return res.status(400).json({ success: false, message: "That code is expired or invalid. Request a new one." });
+    if (!verification || !await findUserByEmail(email)) return res.status(400).json({ success: false, message: "That code is expired or invalid. Request a new one." });
     if (verification.attempts >= 5) return res.status(429).json({ success: false, message: "Too many incorrect attempts. Request a new code." });
     const matches = await bcrypt.compare(otp, verification.otpHash);
     if (!matches) {
@@ -514,7 +522,7 @@ async function resetPassword(req, res) {
       && crypto.timingSafeEqual(Buffer.from(submittedHash), Buffer.from(verification.verificationTokenHash)));
     if (!tokenMatches) return res.status(401).json({ success: false, message: "Verify your email with a new code before changing the password." });
 
-    const user = await schema.findOne({ email });
+    const user = await findUserByEmail(email);
     if (!user) return res.status(404).json({ success: false, message: "Account not found." });
     user.password = await bcrypt.hash(password, 10);
     await user.save();
@@ -562,7 +570,7 @@ async function saveUser(req, res) {
 
     const { name, contact, address, user_image_url, customerProfile, businessProfile } = req.body;
     if (name !== undefined) updatedUser.name = String(name).trim();
-    if (contact !== undefined) updatedUser.contact = contact;
+    if (contact !== undefined) updatedUser.contact = String(contact).trim();
     if (address !== undefined) updatedUser.address = address;
     if (user_image_url !== undefined) updatedUser.user_image_url = user_image_url;
     const accountType = accountTypeFor(updatedUser);

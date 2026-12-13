@@ -50,8 +50,8 @@ const schema=new mongoose.Schema({
         // required: true
     },
     contact:{
-        type:Number,
-        default: 0
+        type: String,
+        default: ""
     },
     email :{
         type:String,
